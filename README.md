@@ -121,8 +121,8 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 
 ## 规则来源
 
-- [clash-rules-cn](https://github.com/mcxiaochenn/clash-rules-cn)：国内直连、常见软件、AI、GFWList、广告、私有域名等聚合规则。
-- [Sukka Ruleset](https://ruleset.skk.moe/)：AI、Apple、Microsoft、流媒体、国内直连、全球直连、广告、下载等规则。
+- [clash-rules-cn](https://github.com/mcxiaochenn/clash-rules-cn)：国内直连、常见软件、AI、GFWList、私有域名等聚合规则。
+- [Sukka Ruleset](https://ruleset.skk.moe/)：AI、Apple、Microsoft、流媒体、国内直连、全球直连、下载等规则。
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)：Gemini / OpenAI / Copilot、Telegram、Apple、Microsoft、Game、GitHub 等应用规则。
 - [V2Fly Domain List Community](https://github.com/v2fly/domain-list-community/blob/master/data/longbridge)：提供长桥官方域名与站点资源域名清单。
 - [VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules)：Google AI provider 提供 Gemini、AI Studio、NotebookLM、Jules、Antigravity、Cloud Code、Labs、Flow、Opal、Stitch 等域名规则。本仓库将 Google AI 域名规则整合进 Gemini 补充列表，不使用其 `PROCESS-NAME` 规则。
@@ -134,7 +134,7 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 
 ## 节点选择与其他分组
 
-- 除 `🌍 全球直连` 和 `🛑 广告拦截` 外，所有面向流量的业务策略组及 `🐟 漏网之鱼` 均提供完整出口选项：14 个国家组、甲骨文圣何塞、全部节点、手动切换、节点选择、自动选择及 DIRECT。苹果服务、微软服务继续以 DIRECT 为默认出口；其余业务组沿用节点选择作为默认出口。
+- 除 `🌍 全球直连` 外，所有面向流量的业务策略组及 `🐟 漏网之鱼` 均提供完整出口选项：14 个国家组、甲骨文圣何塞、全部节点、手动切换、节点选择、自动选择及 DIRECT。苹果服务、微软服务继续以 DIRECT 为默认出口；其余业务组沿用节点选择作为默认出口。
 
 - `♻️ 自动选择`：对除 Oracle 外的全部节点做 URL 测速，自动选择延迟较低的节点。
 - `🌐 手动切换`：按国家进入对应国家组；每个国家组默认走自己的自动测速子组，也可以直接选择该国任意节点。
@@ -147,7 +147,6 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
   - 你已经有更靠前的局域网、私有地址和国内域名直连规则；这些规则会先命中，不会依赖「全球直连」组。
   - Sukka 的 `direct.txt` 还包含 `PROCESS-NAME` 条目。OpenClash 运行在路由器上时，通常无法识别其他 LAN 设备内部的应用进程；这部分不能当作手机 / 电脑应用级分流，域名规则才是主要作用。
 - 国内软件、国内域名、Apple / Microsoft CDN 等指定规则直接指向 `DIRECT`，不再额外设置「国内直连」策略组。
-- `🛑 广告拦截`：默认 REJECT，可在组内切换 REJECT-DROP、DIRECT 或节点选择。
  
 ## 漏网之鱼的工作原理
 

@@ -3,7 +3,7 @@ profile:
   store-selected: true
 
 proxy-groups:
-  # 流量业务组共享完整出口选项；全球直连与广告拦截保留各自的特殊选项。
+  # 流量业务组共享完整出口选项；全球直连保留各自的特殊选项。
   - name: "🎯 节点选择"
     type: select
     proxies:
@@ -704,14 +704,6 @@ proxy-groups:
       - "DIRECT"
       - "🎯 节点选择"
 
-  - name: "🛑 广告拦截"
-    type: select
-    proxies:
-      - "REJECT"
-      - "REJECT-DROP"
-      - "DIRECT"
-      - "🎯 节点选择"
-
   - name: "🐟 漏网之鱼"
     type: select
     proxies:
@@ -811,26 +803,6 @@ rule-providers:
     url: "https://ruleset.skk.moe/Clash/non_ip/ai.txt"
     path: ./rule_set/sukka/ai.txt
 
-  reject_non_ip:
-    <<: *Classical
-    url: "https://ruleset.skk.moe/Clash/non_ip/reject.txt"
-    path: ./rule_set/sukka/reject.txt
-
-  reject_non_ip_drop:
-    <<: *Classical
-    url: "https://ruleset.skk.moe/Clash/non_ip/reject-drop.txt"
-    path: ./rule_set/sukka/reject-drop.txt
-
-  reject_non_ip_no_drop:
-    <<: *Classical
-    url: "https://ruleset.skk.moe/Clash/non_ip/reject-no-drop.txt"
-    path: ./rule_set/sukka/reject-no-drop.txt
-
-  reject_ip:
-    <<: *Classical
-    url: "https://ruleset.skk.moe/Clash/ip/reject.txt"
-    path: ./rule_set/sukka/reject-ip.txt
-
   apple_services:
     <<: *Classical
     url: "https://ruleset.skk.moe/Clash/non_ip/apple_services.txt"
@@ -901,11 +873,6 @@ rule-providers:
     interval: 86400
     proxy: "🎯 节点选择"
 
-  reject_domain:
-    <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/reject-domain.yaml"
-    path: ./rule_set/clash-rules-cn/reject-domain.yaml
-
   private_domain:
     <<: *DomainYaml
     url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/private-domain.yaml"
@@ -946,19 +913,14 @@ rule-providers:
     url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/proxy-domain.yaml"
     path: ./rule_set/clash-rules-cn/proxy-domain.yaml
 
-  reject_domainset: &DomainText
+  apple_cdn_domainset: &DomainText
     type: http
     behavior: domain
     format: text
-    url: "https://ruleset.skk.moe/Clash/domainset/reject.txt"
-    path: ./rule_set/sukka/reject-domainset.txt
-    interval: 86400
-    proxy: "🎯 节点选择"
-
-  apple_cdn_domainset:
-    <<: *DomainText
     url: "https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt"
     path: ./rule_set/sukka/apple-cdn-domainset.txt
+    interval: 86400
+    proxy: "🎯 节点选择"
 
   download_domainset:
     <<: *DomainText
@@ -1032,14 +994,6 @@ rules:
   # 其他 AI 服务
   - RULE-SET,ai_domain,🤖 AI
   - RULE-SET,ai_sukka,🤖 AI
-
-  # 广告与恶意域名
-  - RULE-SET,reject_domain,🛑 广告拦截
-  - RULE-SET,reject_domainset,🛑 广告拦截
-  - RULE-SET,reject_non_ip_drop,🛑 广告拦截
-  - RULE-SET,reject_non_ip,🛑 广告拦截
-  - RULE-SET,reject_non_ip_no_drop,🛑 广告拦截
-  - RULE-SET,reject_ip,🛑 广告拦截,no-resolve
 
   # Telegram 独立分流
   - RULE-SET,telegram,✈️ 电报信息
