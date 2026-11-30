@@ -900,7 +900,7 @@ rule-providers:
 
   gfwlist_domain:
     <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/gfwlist-domain.yaml"
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt"
     path: ./rule_set/clash-rules-cn/gfwlist-domain.yaml
 
   non_china_tld:
