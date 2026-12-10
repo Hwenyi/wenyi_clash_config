@@ -111,9 +111,18 @@ AS399358 的注册主体为 Anthropic, PBC。此前通过 BGP 路由公告核实
 
 Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 已切换到配置端口。RustDesk 普通桌面客户端主要使用上述默认端口；WebSocket 端口 21118 / 21119 不纳入本次桌面客户端规则。
 
+## iOS Stash 兼容性
+
+Stash 应导入 Sub-Store 生成的最终订阅（包含节点、策略组和规则），不是仅含覆写内容的 YAML。更新订阅及规则集后重启连接，并确认使用规则模式。
+
+- 微信核心域名在通用分流之前明确直连；大陆 IP 由 GeoIP 规则兜底。没有添加覆盖整个腾讯云的 ASN 或大网段规则。
+- 富途牛牛 / Moomoo 使用独立的 `💹 富途证券` 策略，默认 DIRECT；如果直连不稳定，可在 Stash 中单独切换香港节点作对照测试。规则复用 [proxyBug/tigertrade-moomoo-rules](https://github.com/proxyBug/tigertrade-moomoo-rules)，不涵盖所有裸 IP 行情端点。
+- 共享模板仍不接管 DNS。若在中国大陆使用 Stash 且直连解析不稳定，检查最终订阅的 DNS 配置，优先使用 223.5.5.5、119.29.29.29 等国内 DNS（参见 [Stash 官方文档](https://stash.wiki/faq/effective-stash)）。不要先全局禁用 Fake IP；仅在连接日志证明有必要时对相关域名设置 fake-ip-filter。
+- 在 Stash 的连接列表检查微信、富途失败连接的命中规则、策略和目标 IP；已命中 DIRECT 仍失败时再排查 DNS、IPv6、连接超时或服务端问题。
+
 ## OpenClash「绕过中国大陆」
 
-本模板不再加载 `china-ip` / `domestic-ip` 规则集，也不写 `GEOIP,CN,DIRECT`。如果 OpenClash 已启用「绕过中国大陆」，保持开启即可。该功能会在插件层把符合条件的大陆目标 IP 流量绕过内核；因此本模板不重复维护 `china-ip` / `domestic-ip`，也不写 `GEOIP,CN,DIRECT`。
+本模板使用 `GEOIP,CN,DIRECT,no-resolve` 保护已知大陆 IP，并在明确代理域名规则之后、`MATCH` 之前以 `GEOIP,CN,DIRECT` 兜底未知域名。这样 Stash 等不具备 OpenClash 插件层大陆绕过功能的客户端也能自行处理大陆 IP。OpenClash 已启用「绕过中国大陆」时可以保持开启；不额外下载独立 china-ip / domestic-ip 规则集，复用客户端 GeoIP 数据库。
 
 模板仍保留国内常见软件域名、国内直连域名、Apple CDN、Apple CN 等域名规则。局域网 / 私有地址规则也保留，因为它们不是大陆 IP 绕过的替代品。
 
@@ -134,7 +143,7 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 
 ## 节点选择与其他分组
 
-- 除 `🌍 全球直连` 外，所有面向流量的业务策略组及 `🐟 漏网之鱼` 均提供完整出口选项：14 个国家组、甲骨文圣何塞、全部节点、手动切换、节点选择、自动选择及 DIRECT。苹果服务、微软服务继续以 DIRECT 为默认出口；其余业务组沿用节点选择作为默认出口。
+- 除 `🌍 全球直连`、`💹 富途证券` 和远程控制外，其他面向流量的业务策略组及 `🐟 漏网之鱼` 均提供完整出口选项：14 个国家组、甲骨文圣何塞、全部节点、手动切换、节点选择、自动选择及 DIRECT。苹果服务、微软服务继续以 DIRECT 为默认出口；富途证券与远程控制默认 DIRECT，其余业务组沿用节点选择作为默认出口。
 
 - `♻️ 自动选择`：对除 Oracle 外的全部节点做 URL 测速，自动选择延迟较低的节点。
 - `🌐 手动切换`：按国家进入对应国家组；每个国家组默认走自己的自动测速子组，也可以直接选择该国任意节点。

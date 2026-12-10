@@ -522,6 +522,16 @@ proxy-groups:
       - DIRECT
     default-selected: "🎯 节点选择"
 
+  # 富途牛牛 / Moomoo：默认直连，独立于长桥；必要时手动切换香港或其他节点
+  - name: "💹 富途证券"
+    type: select
+    proxies:
+      - DIRECT
+      - "🇭🇰 香港"
+      - "🎯 节点选择"
+      - "🌐 手动切换"
+    default-selected: DIRECT
+
   # 远程控制：默认直连；必要时可手动切换到节点选择
   - name: "🖥️ 远程控制"
     type: select
@@ -758,6 +768,12 @@ rule-providers:
     url: "https://raw.githubusercontent.com/Hwenyi/wenyi_clash_config/main/rules/longbridge.list"
     path: ./rule_set/custom/longbridge.list
 
+  futu:
+    <<: *Classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/proxyBug/tigertrade-moomoo-rules/main/rule/Clash/Moomoo.yaml"
+    path: ./rule_set/broker/moomoo.yaml
+
   remote_control:
     <<: *Classical
     url: "https://raw.githubusercontent.com/Hwenyi/wenyi_clash_config/main/rules/remote-control.list"
@@ -948,7 +964,7 @@ rule-providers:
 
 # ============================================================
 # 规则顺序：远程控制 / Longbridge > 专属 AI > GitHub / Homebrew > 通用 AI > 其他应用 > 国内/全球规则 > MATCH
-# 不配置 GEOIP,CN / china-ip：大陆绕过由 OpenClash 插件负责
+# 大陆域名与 GEOIP,CN 双重兜底：兼容无 OpenClash 插件层绕过的独立客户端（如 Stash）
 # ============================================================
 rules:
   # 局域网与私有地址
@@ -956,6 +972,23 @@ rules:
   - RULE-SET,lan_non_ip,DIRECT
   - RULE-SET,lan_reserved_ip,DIRECT,no-resolve
   - GEOIP,LAN,DIRECT,no-resolve
+
+  # 微信核心服务：优先直连，避免后续通用规则或境外 CDN 分类误分流。
+  # 只匹配明确的微信/支付域名，不使用覆盖整个腾讯云的 ASN。
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,wx.qq.com,DIRECT
+  - DOMAIN-SUFFIX,wx.gtimg.com,DIRECT
+  - DOMAIN-SUFFIX,servicewechat.com,DIRECT
+  - DOMAIN-SUFFIX,wechatpay.com,DIRECT
+  - DOMAIN-SUFFIX,tenpay.com,DIRECT
+  - DOMAIN-SUFFIX,qlogo.cn,DIRECT
+  - DOMAIN-SUFFIX,qpic.cn,DIRECT
+  - DOMAIN-SUFFIX,weixinbridge.com,DIRECT
+
+  # 富途 / Moomoo：专属域名统一出口，不与长桥或通用代理规则混用
+  - RULE-SET,futu,💹 富途证券
 
   # Parsec / RustDesk / UU 远程：服务域名进入统一远程控制策略组
   - RULE-SET,remote_control,🖥️ 远程控制
@@ -1029,11 +1062,17 @@ rules:
   # 全球直连是 Sukka direct.txt 的明确列表，不等于所有海外网站直连
   - RULE-SET,direct_non_ip,🌍 全球直连
 
+  # 已知大陆目标 IP（包括 App 直接连接的 IP）优先直连，不主动触发 DNS
+  - GEOIP,CN,DIRECT,no-resolve
+
   # 通用代理规则
   - RULE-SET,global_non_ip,🎯 节点选择
   - RULE-SET,gfwlist_domain,🎯 节点选择
   - RULE-SET,non_china_tld,🎯 节点选择
   - RULE-SET,proxy_domain,🎯 节点选择
+
+  # 未知域名最后按真实解析 IP 兜底；已命中明确代理规则的域名不会走到这里
+  - GEOIP,CN,DIRECT
 
   # 漏网之鱼：前面所有规则都未命中的流量最终进入这里
   - MATCH,🐟 漏网之鱼
