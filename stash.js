@@ -1,33 +1,56 @@
-// Sub-Store file script for the Stash-specific Mihomo config.
-// Attach this to a Mihomo Config file AFTER its source and override are configured.
-// The current generated config is passed in $content / $files; no produceArtifact lookup is needed.
-const input = $content ?? ($files && $files[0])
-if (typeof input !== 'string' || !input.trim()) {
-  throw new Error('[Stash] No input config. Create a Mihomo Config file with its source and override first.')
+// Sub-Store file script: generate a Stash-ready Mihomo config from the existing template + collection.
+// Configure this Mihomo Config file with sourceType=remote and the mihomo-override.yaml URL.
+// The existing node collection is read directly; no duplicate collection or file-name lookup is needed.
+const template = $content ?? ($files && $files[0])
+if (typeof template !== 'string' || !template.trim()) {
+  throw new Error('[Stash] Missing YAML template. Set this Mihomo Config source to the remote mihomo-override.yaml template.')
 }
 
-const config = ProxyUtils.yaml.safeLoad(input)
-if (!config || typeof config !== 'object' || !Array.isArray(config.rules)) {
-  throw new Error('[Stash] Input is not a generated Mihomo config with a rules array.')
+const collectionName = String($arguments.collection || '').trim()
+if (!collectionName) {
+  throw new Error('[Stash] Missing collection name. Add #collection=<existing Sub-Store collection name> to the script URL.')
 }
-if (!Array.isArray(config.proxies) || config.proxies.length === 0) {
-  throw new Error('[Stash] No proxies found. Check the Mihomo Config source and Add Proxies operation.')
+
+const config = ProxyUtils.yaml.safeLoad(template)
+if (!config || typeof config !== 'object' || !Array.isArray(config.rules)) {
+  throw new Error('[Stash] The remote template is not a YAML config with a rules array.')
 }
 if (!Array.isArray(config['proxy-groups']) || config['proxy-groups'].length === 0) {
-  throw new Error('[Stash] No proxy-groups found. Check that the override template was applied.')
+  throw new Error('[Stash] The template has no proxy-groups. Check mihomo-override.yaml.')
 }
+
+// Read the user's EXISTING collection and convert its nodes to Mihomo's internal format.
+const proxies = await produceArtifact({
+  type: 'collection',
+  name: collectionName,
+  platform: 'ClashMeta',
+  produceType: 'internal'
+})
+if (!Array.isArray(proxies) || proxies.length === 0) {
+  throw new Error('[Stash] The selected collection returned no Mihomo nodes. Check its internal name and source subscriptions.')
+}
+
+// The shared override is a policy template, not a node subscription.
+// Inject the existing collection's nodes into its proxies field.
+config.proxies = [
+  ...(Array.isArray(config.proxies) ? config.proxies : []),
+  ...proxies
+]
 
 // Reproduce the mainland-IP bypass normally provided by the OpenClash plugin.
-// Put both rules immediately after LAN rules, before app/domain policies.
+// Keep explicit application/domain policies ahead of the resolved-IP fallback.
 const directIP = 'GEOIP,CN,DIRECT,no-resolve'
-const directResolvedIP = 'GEOIP,CN,DIRECT'
-const rules = config.rules.filter(rule => rule !== directIP && rule !== directResolvedIP)
+const resolvedIP = 'GEOIP,CN,DIRECT'
+const rules = config.rules.filter(rule => rule !== directIP && rule !== resolvedIP)
+
 const lan = rules.indexOf('GEOIP,LAN,DIRECT,no-resolve')
-if (lan < 0) {
-  throw new Error('[Stash] Cannot find the LAN rule anchor; check the selected override template.')
+const broadProxy = rules.indexOf('RULE-SET,global_non_ip,🎯 节点选择')
+if (lan < 0 || broadProxy <= lan) {
+  throw new Error('[Stash] Cannot find expected LAN / global proxy rule anchors. Check the shared override template.')
 }
-rules.splice(lan + 1, 0, directIP, directResolvedIP)
+
+rules.splice(broadProxy, 0, resolvedIP)
+rules.splice(lan + 1, 0, directIP)
 config.rules = rules
 
-// Keep Stash's own DNS, Fake-IP and mode defaults untouched.
 $content = ProxyUtils.yaml.safeDump(config)

@@ -1,29 +1,29 @@
 # iOS Stash / Sub-Store 适配
 
-本方案不通过 `produceArtifact({ type: 'file', name: ... })` 查找另一个文件，也不要求用户猜测 Sub-Store 文件名。脚本直接处理当前 Mihomo Config 文件已经生成的内容：`$content` / `$files[0]`。
+本方案复用现有组合订阅（例如内部名称 `whole`），不创建第二个组合订阅，也不把 YAML 模板塞进组合订阅。
 
-## 正确创建方式
+## Sub-Store 文件设置
 
-1. 在 Sub-Store「文件」中新建 **Mihomo 配置**，不是普通文件。
-2. 来源选择原来 OpenClash 使用的同一个机场/节点组合订阅（包含机场节点和 Oracle 节点）。
-3. 在 Mihomo 配置自身的覆写/模板位置，填入现有业务规则模板：
+新建一个「Mihomo 配置」文件：
+
+1. **来源**选择「远程」，URL 填：
    `https://raw.githubusercontent.com/Hwenyi/wenyi_clash_config/main/mihomo-override.yaml#noCache`
-   这条 YAML URL 是覆写模板，不是脚本操作。不要把它添加到「脚本操作」列表。
-4. 确认生成配置包含 `proxies`、`proxy-groups` 和 `rules`，且节点已加入（按原配置流程启用 Add Proxies）。
-5. 在该 Mihomo 配置的「操作」页，只添加一个远程脚本操作：
-   `https://raw.githubusercontent.com/Hwenyi/wenyi_clash_config/main/stash.js#noCache`
-   启用脚本操作和该脚本。无需 `base` 参数。
-6. 预览生成结果。确认节点、策略组、原业务规则完整，并且 LAN 规则后面紧接两条 `GEOIP,CN,DIRECT...` 规则。然后把这个 Mihomo 配置文件的输出链接导入 Stash。
+   该 YAML 是现有业务策略模板（proxy-groups / rule-providers / rules），不是节点订阅。
+2. **操作**页只添加一个远程「脚本操作」：
+   `https://raw.githubusercontent.com/Hwenyi/wenyi_clash_config/main/stash.js#collection=whole`
+   把 `whole` 换成现有组合订阅的内部名称（截图中显示为 whole；若内部 name 不同，以订阅编辑页的 name 为准）。
+3. 启用「文件操作」总开关和脚本操作。不要额外添加「从订阅添加节点」操作，因为脚本已经通过 `produceArtifact` 读取并注入组合订阅节点。
+4. 预览生成结果，确认 `proxies`、`proxy-groups`、`rule-providers`、`rules` 均存在，节点数量非零。
 
-## 脚本做什么
+## 工作原理
 
-- 读取当前 Mihomo Config 生成产物，不再通过 `produceArtifact` 按文件名二次查找。
-- 保留原有节点、策略组和业务分流。
-- 在 LAN 规则之后添加 `GEOIP,CN,DIRECT,no-resolve` 与 `GEOIP,CN,DIRECT`，模拟 OpenClash 插件层大陆 IP 绕过。
-- 不设置 DNS、Fake-IP 或 mode，保持 Stash 自身默认行为。
-- 规则重复执行时会先清除旧的两条规则再插入，避免重复。
+- 当前 Mihomo Config 的远程来源提供现有 YAML 策略模板。
+- 文件脚本通过 `produceArtifact({type:'collection', name, platform:'ClashMeta', produceType:'internal'})` 读取原有组合订阅节点。
+- 脚本将节点写入模板的 `proxies`，不复制或另建组合订阅。
+- 在 LAN 规则后插入 `GEOIP,CN,DIRECT,no-resolve`，在明确业务/域名规则之后、通用代理规则之前插入 `GEOIP,CN,DIRECT`。
+- 不修改 DNS、Fake-IP、Stash 默认模式，也不新增富途/微信等专属策略组。
 
-官方依据：
-- [文件脚本：`$content` / `$files` 与 `produceArtifact`](https://sub-store-org.github.io/doc/file/scripts)
-- [文件概览：Mihomo Config 可由订阅/组合订阅生成，并可追加脚本操作](https://sub-store-org.github.io/doc/file/overview)
-- [使用覆写生成 Mihomo 配置](https://zhetengsha.eu.org/blog/posts/2228)
+官方文档：
+- [文件概览](https://sub-store-org.github.io/doc/file/overview)
+- [文件脚本](https://sub-store-org.github.io/doc/file/scripts)
+- [脚本生成 Mihomo 配置示例](https://zhetengsha.eu.org/blog/posts/1234)
