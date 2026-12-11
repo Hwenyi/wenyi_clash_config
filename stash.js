@@ -1,33 +1,33 @@
-// Sub-Store file script: derive Stash from an existing generated Mihomo file.
-// Script URL argument: #base=<Sub-Store file name (not the URL or display name)>
-const base = String($arguments.base || '').trim()
-if (!base) throw new Error('[Stash] Missing #base=<existing Sub-Store file name>')
-const source = await produceArtifact({ type: 'file', name: base })
-const config = ProxyUtils.yaml.safeLoad(source)
-if (!config || !Array.isArray(config.rules) || !Array.isArray(config['proxy-groups'])) {
-  throw new Error('[Stash] Base must be a complete Clash/Mihomo configuration')
-}
-if (!Array.isArray(config.proxies) || !config.proxies.length) {
-  throw new Error('[Stash] Base has no nodes; check Add Proxies in the existing file')
+// Sub-Store file script for the Stash-specific Mihomo config.
+// Attach this to a Mihomo Config file AFTER its source and override are configured.
+// The current generated config is passed in $content / $files; no produceArtifact lookup is needed.
+const input = $content ?? ($files && $files[0])
+if (typeof input !== 'string' || !input.trim()) {
+  throw new Error('[Stash] No input config. Create a Mihomo Config file with its source and override first.')
 }
 
-// Keep all existing business policies. Restore the mainland IP bypass that
-// OpenClash provides outside of its core, without loading another IP ruleset.
-const bareIP = 'GEOIP,CN,DIRECT,no-resolve'
-const resolvedIP = 'GEOIP,CN,DIRECT'
-const rules = config.rules.filter(rule => rule !== bareIP && rule !== resolvedIP)
-const lan = rules.indexOf('GEOIP,LAN,DIRECT,no-resolve')
-const broad = rules.indexOf('RULE-SET,non_china_tld,🎯 节点选择')
-const match = rules.findIndex(rule => /^MATCH,/.test(rule))
-if (lan < 0 || broad <= lan || match <= broad) {
-  throw new Error('[Stash] Shared routing order changed; review mainland bypass anchors')
+const config = ProxyUtils.yaml.safeLoad(input)
+if (!config || typeof config !== 'object' || !Array.isArray(config.rules)) {
+  throw new Error('[Stash] Input is not a generated Mihomo config with a rules array.')
 }
-rules.splice(broad, 0, resolvedIP)
-rules.splice(lan + 1, 0, bareIP)
+if (!Array.isArray(config.proxies) || config.proxies.length === 0) {
+  throw new Error('[Stash] No proxies found. Check the Mihomo Config source and Add Proxies operation.')
+}
+if (!Array.isArray(config['proxy-groups']) || config['proxy-groups'].length === 0) {
+  throw new Error('[Stash] No proxy-groups found. Check that the override template was applied.')
+}
+
+// Reproduce the mainland-IP bypass normally provided by the OpenClash plugin.
+// Put both rules immediately after LAN rules, before app/domain policies.
+const directIP = 'GEOIP,CN,DIRECT,no-resolve'
+const directResolvedIP = 'GEOIP,CN,DIRECT'
+const rules = config.rules.filter(rule => rule !== directIP && rule !== directResolvedIP)
+const lan = rules.indexOf('GEOIP,LAN,DIRECT,no-resolve')
+if (lan < 0) {
+  throw new Error('[Stash] Cannot find the LAN rule anchor; check the selected override template.')
+}
+rules.splice(lan + 1, 0, directIP, directResolvedIP)
 config.rules = rules
 
-// Stash uses Fake IP by default. Use mainland resolvers for actual DNS
-// lookups on direct connections; keep the rest of its defaults.
-config.dns = { ...(config.dns || {}), nameserver: ['223.5.5.5', '119.29.29.29'] }
-config.mode = 'rule'
-$content = ProxyUtils.yaml.dump(config)
+// Keep Stash's own DNS, Fake-IP and mode defaults untouched.
+$content = ProxyUtils.yaml.safeDump(config)
