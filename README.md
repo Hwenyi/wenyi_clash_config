@@ -31,8 +31,8 @@
 
 ## Sub-Store 使用流程
 
-1. 在 Sub-Store 中准备一个源订阅或组合订阅，确保其中包含你需要的机场节点，以及 Oracle 两个节点。
-2. 你已在 3X-UI 上游将两个节点名称改为 `oracle-vless-reality` / `oracle-hy2-hop`。刷新 Sub-Store 上游订阅后，检查最终 YAML 的 `proxies[].name` 是否同步为这两个名称。策略组只精确匹配这两个完整名称；旧名称、中文别名或其他仅包含 `oracle` 的节点都不会入组。注意：Sub-Store 列表中的显示名称不一定等于最终 YAML 的 `proxies[].name`，应以最终 YAML 为准。
+1. 在 Sub-Store 中准备一个源订阅或组合订阅，包含所需的机场节点和自建甲骨文节点。
+2. 在 3X-UI 中为自建甲骨文节点统一使用 `Oracle-` 名称前缀。刷新 Sub-Store 上游订阅后，确认最终 YAML 的 `proxies[].name` 保留该前缀。
 3. 在 Sub-Store 的「文件」中创建 Mihomo 配置，**Source 选择包含机场和甲骨文节点的 Collection，并启用 `Add Proxies`（添加节点）**，确保集合里的节点实际写入最终配置的 `proxies:` 区块；然后使用远程覆写。
 4. 远程覆写 URL：
 
@@ -40,22 +40,11 @@
 
 
 
-如果甲骨文策略组仍为空，先打开 Sub-Store 最新生成的最终 YAML，检查 `proxies[].name`。必须分别是 `oracle-vless-reality` 和 `oracle-hy2-hop`；如果仍然显示 `reality` / `hy2-hop` 或其他名称，精确筛选会故意不匹配，先刷新 3X-UI 上游订阅并重新生成。若最终 YAML 已是两个指定名称但策略组仍为空，再确认远程覆写已刷新且 OpenClash 已重新加载最新配置。策略组显示 `COMPATIBLE` 时，表示筛选后没有成员；这是 Mihomo 对空策略组的默认回退值，不代表甲骨文节点已经被选中。
+如果甲骨文策略组为空或缺少节点，先检查 Sub-Store 生成的最终 YAML。节点未出现在 `proxies:` 时，检查文件所选的 Collection 是否包含该节点，以及是否启用了 `Add Proxies`。节点已出现时，确认 `proxies[].name` 保留 `Oracle-` 前缀，并刷新远程覆写和客户端配置。
 
 5. 使用 Sub-Store 生成的**最终配置文件 URL**导入 OpenClash。不要把本仓库的覆写文件 URL 直接当作完整订阅导入。
 
-策略组使用 Mihomo 的 `include-all: true` 从 Sub-Store 最终配置中的节点集合读取节点，不在模板里再写一套机场订阅 URL。Oracle 组只精确匹配最终 YAML 中完整名称 `oracle-vless-reality` / `oracle-hy2-hop`；全局自动选择、全部节点、各国家自动测速子组和国家选择组均按同一组名称排除这两个节点。
-
-## Oracle 节点
-
-`☁️ 甲骨文圣何塞` 只按 Sub-Store 最终生成 YAML 中的 `proxies[].name` 精确匹配以下两个完整名称：
-
-| 位置 | VLESS Reality | Hysteria2 |
-|---|---|---|
-| 3X-UI 上游节点名称 | `oracle-vless-reality` | `oracle-hy2-hop` |
-| 最终 YAML 必须出现的 `proxies[].name` | `oracle-vless-reality` | `oracle-hy2-hop` |
-
-筛选正则为 `(?i)^oracle-(vless-reality|hy2-hop)$`。它只接受这两个完整节点名（大小写不敏感），不接受旧名称、中文别名或其他 Oracle 节点名，也不会因为其他节点名称中包含 `oracle` 就将其纳入。若上游改名后最终 YAML 没有同步更新，策略组将保持空组；以最终 YAML 的 `proxies[].name` 为准排查。
+策略组使用 Mihomo 的 `include-all: true` 读取 Sub-Store 最终配置中的节点。甲骨文组按 `Oracle-` 前缀筛选，忽略大小写。全局自动选择、全部节点、各国家自动测速子组及国家选择组按同一前缀排除这些节点。
 
 ## 国家节点筛选
 
@@ -138,7 +127,7 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 
 - `♻️ 自动选择`：对除 Oracle 外的全部节点做 URL 测速，自动选择延迟较低的节点。
 - `🌐 手动切换`：按国家进入对应国家组；每个国家组默认走自己的自动测速子组，也可以直接选择该国任意节点。
-- `☁️ 甲骨文圣何塞`：只精确筛选最终 YAML 中名为 `oracle-vless-reality` 和 `oracle-hy2-hop` 的两个自建节点；不兼容旧名称，不参加美国筛选、国家组和全局自动测速。本次国家组改造不修改 Oracle 策略组。
+- `☁️ 甲骨文圣何塞`：选择名称以 `Oracle-` 开头的自建节点，匹配时忽略大小写。
 - `💹 长桥证券`：按长桥专属域名规则分流，默认走节点选择，可切换任意国家组。
 - `🖥️ 远程控制`：统一承接 Parsec、RustDesk、网易 UU 远程的已知服务流量，默认 DIRECT，也可手动切换节点。
 - `🎬 流媒体`：统一承接 Sukka 聚合流媒体规则，覆盖 YouTube、YouTube Music、Netflix、Disney+、Spotify、TikTok、Twitch 等数十种服务。直接复用 Sukka 的 `stream.txt` / `stream-ip.txt`，不再单独维护 YouTube / Netflix 规则集，也不拆分独立策略组。
