@@ -20,6 +20,7 @@
 - 当前 Mihomo Config 的远程来源提供现有 YAML 策略模板。
 - 文件脚本通过 `produceArtifact({type:'collection', name, platform:'ClashMeta', produceType:'internal'})` 读取原有组合订阅节点。
 - 脚本将节点写入模板的 `proxies`，不复制或另建组合订阅。
+- 在专用业务规则之后、「全球直连」之前依次加入 `common_software`、`domestic_non_ip`、`direct_domain` 三份直连规则集，覆盖国内软件和域名。
 - 在 LAN 规则后插入 `GEOIP,CN,DIRECT,no-resolve`，在明确业务/域名规则之后、通用代理规则之前插入 `GEOIP,CN,DIRECT`。
 - 不修改 DNS、Fake-IP、Stash 默认模式，也不新增富途/微信等专属策略组。
 

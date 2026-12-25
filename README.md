@@ -102,9 +102,9 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 
 ## OpenClash「绕过中国大陆」
 
-本模板不再加载 `china-ip` / `domestic-ip` 规则集，也不写 `GEOIP,CN,DIRECT`。如果 OpenClash 已启用「绕过中国大陆」，保持开启即可。该功能会在插件层把符合条件的大陆目标 IP 流量绕过内核；因此本模板不重复维护 `china-ip` / `domestic-ip`，也不写 `GEOIP,CN,DIRECT`。
+使用 OpenClash 时请开启「绕过中国大陆」。插件负责大陆 IP 绕过及相应的 Fake-IP 过滤。共享模板保留局域网、私有地址、Apple 和 Microsoft CDN 等专用策略。国内服务使用境外 IP 时，仍按模板中的业务规则和兜底策略路由。
 
-模板仍保留国内常见软件域名、国内直连域名、Apple CDN、Apple CN 等域名规则。局域网 / 私有地址规则也保留，因为它们不是大陆 IP 绕过的替代品。
+[Stash 生成脚本](stash.js) 单独添加国内常见软件、国内域名和大陆 IP 直连规则。更新时请同时刷新模板和脚本，详见 [Stash 使用说明](stash/README.md)。
 
 如果某个 Claude 域名恰好被 OpenClash 的大陆绕过提前放行、导致它没有进入 Mihomo 规则引擎，可以把该域名加入 OpenClash「绕过中国大陆 IPv4 黑名单」，使它重新进入内核，再由本模板的 Claude 规则处理。黑名单中的域名 / IP 会正常进入 Clash 按规则分流，参见 [OpenClash 设置说明](https://github.com/Aethersailor/Custom_OpenClash_Rules/wiki/OpenClash-%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88)。
 
@@ -133,9 +133,9 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 - `🎬 流媒体`：统一承接 Sukka 聚合流媒体规则，覆盖 YouTube、YouTube Music、Netflix、Disney+、Spotify、TikTok、Twitch 等数十种服务。直接复用 Sukka 的 `stream.txt` / `stream-ip.txt`，不再单独维护 YouTube / Netflix 规则集，也不拆分独立策略组。
 - `🌍 全球直连`：对应 Sukka 的 `direct.txt`，是“指定不代理”的规则集合，不代表所有海外网站都直连。它包含本地域名 / 路由器域名、部分 PT 站点、学术与文献站点，以及少量进程规则；默认走 `DIRECT`，也允许手动切到代理。
   - 这组的价值是给这些特定目标保留一个统一的手动出口：平时直连，遇到特定网络环境直连失败时可以临时切代理。
-  - 你已经有更靠前的局域网、私有地址和国内域名直连规则；这些规则会先命中，不会依赖「全球直连」组。
+  - 你已经有更靠前的局域网和私有地址直连规则；这些规则会先命中，不会依赖「全球直连」组。
   - Sukka 的 `direct.txt` 还包含 `PROCESS-NAME` 条目。OpenClash 运行在路由器上时，通常无法识别其他 LAN 设备内部的应用进程；这部分不能当作手机 / 电脑应用级分流，域名规则才是主要作用。
-- 国内软件、国内域名、Apple / Microsoft CDN 等指定规则直接指向 `DIRECT`，不再额外设置「国内直连」策略组。
+- Apple / Microsoft CDN 等指定规则直接指向 `DIRECT`。
  
 ## 漏网之鱼的工作原理
 

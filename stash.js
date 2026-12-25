@@ -37,19 +37,54 @@ config.proxies = [
   ...proxies
 ]
 
-// Reproduce the mainland-IP bypass normally provided by the OpenClash plugin.
-// Keep explicit application/domain policies ahead of the resolved-IP fallback.
+// OpenClash handles mainland bypass on the router. Stash needs domain rules
+// even for domestic apps whose servers resolve to overseas addresses.
+const mainlandProviders = {
+  common_software: {
+    behavior: 'domain',
+    format: 'yaml',
+    url: 'https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/common-software.yaml',
+    path: './rule_set/clash-rules-cn/common-software.yaml'
+  },
+  domestic_non_ip: {
+    behavior: 'classical',
+    format: 'text',
+    url: 'https://ruleset.skk.moe/Clash/non_ip/domestic.txt',
+    path: './rule_set/sukka/domestic.txt'
+  },
+  direct_domain: {
+    behavior: 'domain',
+    format: 'yaml',
+    url: 'https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/direct-domain.yaml',
+    path: './rule_set/clash-rules-cn/direct-domain.yaml'
+  }
+}
+const mainlandRules = []
+for (const [name, provider] of Object.entries(mainlandProviders)) {
+  config['rule-providers'][name] = {
+    type: 'http',
+    interval: 86400,
+    proxy: '🎯 节点选择',
+    ...provider
+  }
+  mainlandRules.push('RULE-SET,' + name + ',DIRECT')
+}
+
 const directIP = 'GEOIP,CN,DIRECT,no-resolve'
 const resolvedIP = 'GEOIP,CN,DIRECT'
-const rules = config.rules.filter(rule => rule !== directIP && rule !== resolvedIP)
+// A cached template may already contain the mainland rules.
+const managedRules = new Set([directIP, resolvedIP, ...mainlandRules])
+const rules = config.rules.filter(rule => !managedRules.has(rule))
 
 const lan = rules.indexOf('GEOIP,LAN,DIRECT,no-resolve')
+const globalDirect = rules.indexOf('RULE-SET,direct_non_ip,🌍 全球直连')
 const broadProxy = rules.indexOf('RULE-SET,global_non_ip,🎯 节点选择')
-if (lan < 0 || broadProxy <= lan) {
-  throw new Error('[Stash] Cannot find expected LAN / global proxy rule anchors. Check the shared override template.')
+if (lan < 0 || globalDirect <= lan || broadProxy <= globalDirect) {
+  throw new Error('[Stash] Cannot find expected LAN / global direct / global proxy rule anchors. Check the shared override template.')
 }
 
 rules.splice(broadProxy, 0, resolvedIP)
+rules.splice(globalDirect, 0, ...mainlandRules)
 rules.splice(lan + 1, 0, directIP)
 config.rules = rules
 

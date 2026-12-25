@@ -848,11 +848,6 @@ rule-providers:
     url: "https://ruleset.skk.moe/Clash/non_ip/lan.txt"
     path: ./rule_set/sukka/lan.txt
 
-  domestic_non_ip:
-    <<: *Classical
-    url: "https://ruleset.skk.moe/Clash/non_ip/domestic.txt"
-    path: ./rule_set/sukka/domestic.txt
-
   direct_non_ip:
     <<: *Classical
     url: "https://ruleset.skk.moe/Clash/non_ip/direct.txt"
@@ -887,16 +882,6 @@ rule-providers:
     <<: *DomainYaml
     url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/icloud-domain.yaml"
     path: ./rule_set/clash-rules-cn/icloud-domain.yaml
-
-  direct_domain:
-    <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/direct-domain.yaml"
-    path: ./rule_set/clash-rules-cn/direct-domain.yaml
-
-  common_software:
-    <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/common-software.yaml"
-    path: ./rule_set/clash-rules-cn/common-software.yaml
 
   gfwlist_domain:
     <<: *DomainYaml
@@ -947,7 +932,7 @@ rule-providers:
     proxy: "🎯 节点选择"
 
 # ============================================================
-# 规则顺序：远程控制 / Longbridge > 专属 AI > GitHub / Homebrew > 通用 AI > 其他应用 > 国内/全球规则 > MATCH
+# 规则顺序：远程控制 / Longbridge > 专属 AI > GitHub / Homebrew > 通用 AI > 其他应用 > 全球规则 > MATCH
 # 不配置 GEOIP,CN / china-ip：大陆绕过由 OpenClash 插件负责
 # ============================================================
 rules:
@@ -1020,11 +1005,6 @@ rules:
   - RULE-SET,game,🎮 游戏平台
   - RULE-SET,download_domainset,📥 文件下载
   - RULE-SET,download_non_ip,📥 文件下载
-
-  # 国内常见软件与国内域名直连
-  - RULE-SET,common_software,DIRECT
-  - RULE-SET,domestic_non_ip,DIRECT
-  - RULE-SET,direct_domain,DIRECT
 
   # 全球直连是 Sukka direct.txt 的明确列表，不等于所有海外网站直连
   - RULE-SET,direct_non_ip,🌍 全球直连
