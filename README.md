@@ -10,6 +10,23 @@
 - `rules/longbridge.list`：长桥桌面端、官方服务、HTTP API、行情与交易 WebSocket 域名。
 - `rules/remote-control.list`：Parsec、RustDesk、网易 UU 远程的服务域名规则；已知 P2P / 信令端口规则在主配置中。
 
+## OpenClash 精简版（Lite）
+
+在 Sub-Store「文件」中新建 `openclash-lite`，类型选 Mihomo 配置，来源选现有组合订阅（如 `whole`），启用「添加节点」。文件操作使用下面的远程 YAML 覆写，预览后把最终文件链接交给 OpenClash。
+
+```text
+https://raw.githubusercontent.com/Hwenyi/wenyi_clash_config/main/mihomo-lite.yaml#noCache
+```
+
+- 精简版继承主模板的策略组、地区筛选、手动选择和测速地址。自动测速间隔 900 秒、容差 100 ms，按需测速。
+- 沿用主模板的业务优先级，内嵌仓库中 Claude、Gemini、长桥和远程控制清单，以及精选域名和 IP 段。IP 归属、进程和长尾域名的匹配覆盖会减少。未命中流量进入「漏网之鱼」，建议保留其默认的「节点选择」。改为直连时，通用海外站点也可能直连。
+- 国内绕过沿用 OpenClash 设置。精简模板自身无需远程规则集、ASN 或 GeoIP/GeoSite 数据库。插件仍可能注入大陆域名表、路由表和 DNS 规则。断网冷启动还需本地内核、最终含节点配置及插件所需资源。
+- Stash 继续使用完整版模板配合 `stash.js`。
+
+### 维护精简版
+
+修改主模板、四份自定义清单或 `scripts/build-lite.rb` 中的精选映射后，运行 `ruby scripts/build-lite.rb`（仅需 Ruby 标准库），审阅并一起提交生成的 `mihomo-lite.yaml`。生成过程离线运行。新增业务规则集时，在脚本里按主模板的 provider 名选择要保留的域名、网段或本地清单。第三方规则更新由维护者筛选后重新生成。
+
 ## 配置边界：只管分流，不接管运行环境
 
 本模板只包含四个顶层区块：
