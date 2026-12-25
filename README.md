@@ -127,8 +127,8 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
 
 ## 规则来源
 
-- [clash-rules-cn](https://github.com/mcxiaochenn/clash-rules-cn)：国内直连、常见软件、AI、GFWList、私有域名等聚合规则。
-- [Sukka Ruleset](https://ruleset.skk.moe/)：AI、Apple、Microsoft、流媒体、国内直连、全球直连、下载等规则。
+- [clash-rules-cn](https://github.com/mcxiaochenn/clash-rules-cn)：国内直连、常见软件、AI、私有域名等聚合规则。
+- [Sukka Ruleset](https://ruleset.skk.moe/)：AI、Apple、Microsoft、流媒体、国内直连、全球直连、通用代理、下载等规则。
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)：Gemini / OpenAI / Copilot、Telegram、Apple、Microsoft、Game、GitHub 等应用规则。
 - [V2Fly Domain List Community](https://github.com/v2fly/domain-list-community/blob/master/data/longbridge)：提供长桥官方域名与站点资源域名清单。
 - [VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules)：Google AI provider 提供 Gemini、AI Studio、NotebookLM、Jules、Antigravity、Cloud Code、Labs、Flow、Opal、Stitch 等域名规则。本仓库将 Google AI 域名规则整合进 Gemini 补充列表，不使用其 `PROCESS-NAME` 规则。
@@ -154,7 +154,13 @@ Parsec 修改 Network 端口后需重启客户端，并确认 `Currently using` 
   - Sukka 的 `direct.txt` 还包含 `PROCESS-NAME` 条目。OpenClash 运行在路由器上时，通常无法识别其他 LAN 设备内部的应用进程；这部分不能当作手机 / 电脑应用级分流，域名规则才是主要作用。
 - Apple / Microsoft CDN 等指定规则直接指向 `DIRECT`。
  
+## 共享模板的规则维护
+
+同类规则优先引用 Sukka 原版。Apple 和 Microsoft 先匹配 CDN 等直连例外，再匹配 Sukka 服务规则，由 blackmatrix7 补充其余服务。Claude 和 Gemini 专属规则仍优先于综合 AI，NotebookLM 的本地补充统一放在 `rules/gemini-extra.list`。上游之间允许少量重叠，避免维护裁剪后的副本。
+
 ## 漏网之鱼的工作原理
+
+完整版和 Stash 的通用代理只引用 [Sukka global.txt](https://ruleset.skk.moe/Clash/non_ip/global.txt)。原来仅由 GFWList、非中国顶级域名或 proxy-domain 命中的流量现在进入漏网之鱼。默认出口不变，若手动将漏网之鱼切到直连，这部分流量也会直连。
 
 `🐟 漏网之鱼` 不是额外的域名清单，而是最后一条 `MATCH` 规则。前面所有规则都没有命中的连接，才会落到这里。默认走 `🎯 节点选择`，也可以手动切成 DIRECT。它的作用是给未知流量一个明确、可控的兜底出口，避免流量因为没有匹配规则而行为不确定。
 

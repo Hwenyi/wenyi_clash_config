@@ -813,11 +813,6 @@ rule-providers:
     url: "https://ruleset.skk.moe/Clash/non_ip/apple_cn.txt"
     path: ./rule_set/sukka/apple-cn.txt
 
-  apple_cdn_non_ip:
-    <<: *Classical
-    url: "https://ruleset.skk.moe/Clash/non_ip/apple_cdn.txt"
-    path: ./rule_set/sukka/apple-cdn.txt
-
   microsoft_non_ip:
     <<: *Classical
     url: "https://ruleset.skk.moe/Clash/non_ip/microsoft.txt"
@@ -882,21 +877,6 @@ rule-providers:
     <<: *DomainYaml
     url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/icloud-domain.yaml"
     path: ./rule_set/clash-rules-cn/icloud-domain.yaml
-
-  gfwlist_domain:
-    <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt"
-    path: ./rule_set/clash-rules-cn/gfwlist-domain.yaml
-
-  non_china_tld:
-    <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/non-china-tld.yaml"
-    path: ./rule_set/clash-rules-cn/non-china-tld.yaml
-
-  proxy_domain:
-    <<: *DomainYaml
-    url: "https://raw.githubusercontent.com/mcxiaochenn/clash-rules-cn/rules/proxy-domain.yaml"
-    path: ./rule_set/clash-rules-cn/proxy-domain.yaml
 
   apple_cdn_domainset: &DomainText
     type: http
@@ -963,8 +943,6 @@ rules:
   - IP-ASN,399358,Claude,no-resolve
 
   # Gemini / Google AI：必须早于综合 AI
-  - DOMAIN-SUFFIX,notebooklm.google.com,Gemini
-  - DOMAIN-SUFFIX,notebooklm.google,Gemini
   - RULE-SET,gemini_extra,Gemini
   - RULE-SET,gemini,Gemini
 
@@ -977,15 +955,14 @@ rules:
   - RULE-SET,homebrew,⌨️ GitHub
 
   # 其他 AI 服务
-  - RULE-SET,ai_domain,🤖 AI
   - RULE-SET,ai_sukka,🤖 AI
+  - RULE-SET,ai_domain,🤖 AI
 
   # Telegram 独立分流
   - RULE-SET,telegram,✈️ 电报信息
 
   # Apple / Microsoft CDN 与中国区直连例外先匹配
   - RULE-SET,apple_cdn_domainset,DIRECT
-  - RULE-SET,apple_cdn_non_ip,DIRECT
   - RULE-SET,apple_cn_non_ip,DIRECT
   - RULE-SET,apple_direct,DIRECT
   - RULE-SET,icloud_domain,DIRECT
@@ -1009,11 +986,8 @@ rules:
   # 全球直连是 Sukka direct.txt 的明确列表，不等于所有海外网站直连
   - RULE-SET,direct_non_ip,🌍 全球直连
 
-  # 通用代理规则
+  # 通用代理只使用 Sukka global，未命中的流量交给漏网之鱼
   - RULE-SET,global_non_ip,🎯 节点选择
-  - RULE-SET,gfwlist_domain,🎯 节点选择
-  - RULE-SET,non_china_tld,🎯 节点选择
-  - RULE-SET,proxy_domain,🎯 节点选择
 
   # 漏网之鱼：前面所有规则都未命中的流量最终进入这里
   - MATCH,🐟 漏网之鱼

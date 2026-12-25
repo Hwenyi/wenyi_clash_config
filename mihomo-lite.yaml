@@ -738,8 +738,6 @@ rules:
 - DOMAIN,anthropic.com.cdn.cloudflare.net,Claude
 - DOMAIN,anthropic.auth0.com,Claude
 - DOMAIN,anthropic-com.ghost.io,Claude
-- DOMAIN-SUFFIX,notebooklm.google.com,Gemini
-- DOMAIN-SUFFIX,notebooklm.google,Gemini
 - DOMAIN-SUFFIX,antigravity.google,Gemini
 - DOMAIN-SUFFIX,antigravity.google.com,Gemini
 - DOMAIN,antigravity.googleapis.com,Gemini
@@ -763,6 +761,8 @@ rules:
 - DOMAIN-SUFFIX,gemini.google.com,Gemini
 - DOMAIN-SUFFIX,generativeai.google,Gemini
 - DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
+- DOMAIN-SUFFIX,notebooklm.google,Gemini
+- DOMAIN-SUFFIX,notebooklm.google.com,Gemini
 - DOMAIN,alkalicore-pa.clients6.google.com,Gemini
 - DOMAIN,alkalimakersuite-pa.clients6.google.com,Gemini
 - DOMAIN,geminiweb-pa.clients.google.com,Gemini
