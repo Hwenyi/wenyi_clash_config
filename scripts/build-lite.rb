@@ -6,12 +6,6 @@ Dir.chdir(File.expand_path('..', __dir__))
 source = File.read('mihomo-override.yaml')
 template = YAML.safe_load(source, aliases: true)
 groups = template.fetch('proxy-groups')
-groups.each do |group|
-  next unless group['type'] == 'url-test'
-
-  group.merge!('interval' => 900, 'tolerance' => 100, 'lazy' => true)
-end
-
 # Keep the main template's routing order and target groups. Each entry below
 # replaces a provider in place, so renaming a group needs only one edit.
 suffixes = {
@@ -131,7 +125,8 @@ unknown = (targets + references).uniq - names - %w[DIRECT REJECT]
 abort "Unknown policies: #{unknown.join(', ')}" unless unknown.empty?
 abort 'Missing final MATCH' unless rules.last.start_with?('MATCH,')
 abort 'External rule dependency' if rules.any? { |rule| rule.match?(/\b(RULE-SET|IP-ASN|GEOIP|GEOSITE),/) }
-missing = names - targets - references
+# GLOBAL is selected by Mihomo itself in global mode.
+missing = names - targets - references - ['GLOBAL']
 abort "Unreferenced groups: #{missing.join(', ')}" unless missing.empty?
 
 lite = template.slice('profile', 'proxy-groups').merge('rules' => rules)

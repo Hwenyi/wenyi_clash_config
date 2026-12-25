@@ -19,6 +19,9 @@ if (!Array.isArray(config['proxy-groups']) || config['proxy-groups'].length === 
   throw new Error('[Stash] The template has no proxy-groups. Check mihomo-override.yaml.')
 }
 
+// GLOBAL is a Mihomo mode selector. Keep Stash's own global mode behavior.
+config['proxy-groups'] = config['proxy-groups'].filter(group => group.name !== 'GLOBAL')
+
 // Read the user's EXISTING collection and convert its nodes to Mihomo's internal format.
 const proxies = await produceArtifact({
   type: 'collection',
