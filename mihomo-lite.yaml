@@ -72,7 +72,6 @@ proxy-groups:
   include-all: true
   exclude-type: direct|reject
   exclude-filter: "(?i)^oracle-"
-  filter: "(?i)(香港|Hong[ _-]?Kong|\\bHK\\b|HK[0-9_-]|\U0001F1ED\U0001F1F0|日本|Japan|东京|東京|大阪|Osaka|Tokyo|\\bJP\\b|\U0001F1EF\U0001F1F5|台湾|台灣|Taiwan|Taipei|台北|高雄|\\bTW\\b|\U0001F1F9\U0001F1FC|新加坡|狮城|獅城|Singapore|\\bSG\\b|\U0001F1F8\U0001F1EC|韩国|韓國|南韩|南韓|Korea|Seoul|首尔|首爾|\\bKR\\b|\\bKOR\\b|\U0001F1F0\U0001F1F7)"
   url: https://www.gstatic.com/generate_204
   interval: 900
   tolerance: 100
