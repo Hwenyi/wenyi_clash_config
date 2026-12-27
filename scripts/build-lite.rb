@@ -6,6 +6,15 @@ Dir.chdir(File.expand_path('..', __dir__))
 source = File.read('mihomo-override.yaml')
 template = YAML.safe_load(source, aliases: true)
 groups = template.fetch('proxy-groups')
+
+# The full template must also work on its own. Check that its catch-all
+# excludes exactly the standalone region and Oracle name filters.
+groups_by_name = groups.to_h { |group| [group.fetch('name'), group] }
+other = groups_by_name.fetch('🌐 其他')
+region_filters = groups_by_name.fetch('🌐 手动切换').fetch('proxies').map { |name| groups_by_name.dig(name, 'filter') }.compact
+expected_exclusion = '(?i)' + region_filters.map { |filter| filter.delete_prefix('(?i)') }.join('|')
+abort 'Update the 其他 exclude-filter to match the region and Oracle filters' unless other.fetch('exclude-filter') == expected_exclusion
+
 # Keep the main template's routing order and target groups. Each entry below
 # replaces a provider in place, so renaming a group needs only one edit.
 suffixes = {
